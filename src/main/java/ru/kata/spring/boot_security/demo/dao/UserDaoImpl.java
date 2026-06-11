@@ -16,15 +16,6 @@ public class UserDaoImpl implements UserDao {
     private EntityManager entityManager;
 
     @Override
-    public User getUserByUsername(String username) {
-        List<User> users = entityManager.createQuery(
-                        "select u from User u join fetch u.roles where u.username = :username", User.class)
-                .setParameter("username", username)
-                .getResultList();
-        return users.isEmpty() ? null : users.get(0);
-    }
-
-    @Override
     public List<User> getAllUsers() {
         TypedQuery<User> query = entityManager
                 .createQuery("select distinct u from User u left join fetch u.roles", User.class);
@@ -53,5 +44,14 @@ public class UserDaoImpl implements UserDao {
         if (user != null) {
             entityManager.remove(user);
         }
+    }
+
+    @Override
+    public User getUserByEmail(String email) {
+        List<User> users = entityManager.createQuery(
+                        "select u from User u join fetch u.roles where u.email = :email", User.class)
+                .setParameter("email", email)
+                .getResultList();
+        return users.isEmpty() ? null : users.get(0);
     }
 }

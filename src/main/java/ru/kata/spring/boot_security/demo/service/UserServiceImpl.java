@@ -50,20 +50,28 @@ public class UserServiceImpl implements UserService, UserDetailsService {
     }
 
     @Override
-    public void updateUser(User user) {
-        User dbUser = getUserById(user.getId()).orElseThrow();
-        dbUser.setUsername(user.getUsername());
+    public void updateUser(User user, List<Long> roleIds) {
+        User dbUser = getUserById(user.getId())
+                .orElseThrow(() -> new RuntimeException("User not found: " + user.getId()));
         dbUser.setFirstName(user.getFirstName());
         dbUser.setLastName(user.getLastName());
+        dbUser.setEmail(user.getEmail());
         dbUser.setAge(user.getAge());
-
         if (user.getPassword() != null && !user.getPassword().isBlank()) {
             if (!passwordEncoder.matches(user.getPassword(), dbUser.getPassword())) {
                 dbUser.setPassword(passwordEncoder.encode(user.getPassword()));
             }
         }
+        if (roleIds != null && !roleIds.isEmpty()) {
+            Set<Role> roles = roleIds.stream()
+                    .map(id -> roleDao.getRoleById(id)
+                            .orElseThrow(() -> new RuntimeException("Role not found: " + id)))
+                    .collect(Collectors.toSet());
+            dbUser.setRoles(roles);
+        }
         userDao.updateUser(dbUser);
     }
+
 
     @Override
     public void deleteUser(long id) {
@@ -87,17 +95,18 @@ public class UserServiceImpl implements UserService, UserDetailsService {
 
     @Override
     @Transactional
-    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        UserDetails userDetails = userDao.getUserByUsername(username);
+    public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
+        UserDetails userDetails = userDao.getUserByEmail(email);
         if (userDetails == null) {
-            throw new UsernameNotFoundException(String.format("User with username %s not found", username));
+            throw new UsernameNotFoundException(
+                    String.format("User with email %s not found", email));
         }
         Hibernate.initialize(userDetails.getAuthorities());
         return userDetails;
     }
 
     @Override
-    public User findByUsername(String username) {
-        return userDao.getUserByUsername(username);
+    public User getUserByEmail(String email) {
+        return userDao.getUserByEmail(email);
     }
 }

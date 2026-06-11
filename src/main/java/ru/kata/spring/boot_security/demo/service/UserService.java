@@ -15,7 +15,7 @@ public interface UserService {
 
     Optional<User> getUserById(long id);
 
-    void updateUser(User user);
+    void updateUser(User user, List<Long> roleIds);
 
     void deleteUser(long id);
 
@@ -23,5 +23,5 @@ public interface UserService {
 
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException;
 
-    User findByUsername(String username);
+    User getUserByEmail(String email);
 }

@@ -25,9 +25,6 @@ public class User implements UserDetails {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "user_name")
-    private String username;
-
     @Column(name = "name")
     private String firstName;
 
@@ -36,6 +33,9 @@ public class User implements UserDetails {
 
     @Column(name = "age")
     private Long age;
+
+    @Column(name = "email")
+    private String email;
 
     @Column(name = "password")
     private String password;
@@ -51,16 +51,12 @@ public class User implements UserDetails {
     public User() {
     }
 
-    public User(String username, String firstName, String lastName, Long age, String password) {
-        this.username = username;
+    public User(String firstName, String lastName, String email, Long age, String password) {
         this.password = password;
         this.firstName = firstName;
         this.lastName = lastName;
+        this.email = email;
         this.age = age;
-    }
-
-    public void setUsername(String username) {
-        this.username = this.username;
     }
 
     public Long getId() {
@@ -85,6 +81,14 @@ public class User implements UserDetails {
 
     public void setLastName(String lastName) {
         this.lastName = lastName;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
     }
 
     public Long getAge() {
@@ -119,7 +123,7 @@ public class User implements UserDetails {
 
     @Override
     public String getUsername() {
-        return username;
+        return email;
     }
 
     @Override
